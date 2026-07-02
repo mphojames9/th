@@ -1,0 +1,1076 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nexus Defense - Responsive Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan-core: #00e5ff;
+            --cyan-glow: rgba(0, 229, 255, 0.4);
+            --gold-core: #ffb700;
+            --purple-core: #b055ff;
+            --danger-core: #ff3344;
+            --panel-dark: rgba(4, 7, 15, 0.75);
+            --panel-border: rgba(0, 229, 255, 0.25);
+            --text-light: #e2e8f0;
+            --text-dim: #8da3b9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #020306;
+            background-image: radial-gradient(circle at center, #0a1128 0%, #000 100%);
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* * FLUID HARDWARE FRAME */
+        .hardware-frame {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            max-width: 1200px;
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        /* Fixed Background Plate */
+        .bg-plate {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('ships/home.png');
+            background-size: cover;
+            background-position: center top;
+            z-index: 1;
+        }
+        
+        .bg-plate::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.9) 100%);
+        }
+
+        /* Scrolling UI Layer */
+        .scroll-layer {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 15px 15px 100px 15px; 
+        }
+
+        .scroll-layer::-webkit-scrollbar { width: 6px; }
+        .scroll-layer::-webkit-scrollbar-track { background: rgba(0,0,0,0.5); }
+        .scroll-layer::-webkit-scrollbar-thumb { background: var(--cyan-core); border-radius: 10px; }
+
+        /* --- ADAPTIVE TOP DECK --- */
+        .top-deck {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        } classroom
+        
+        .player-tag {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+            padding: 6px 12px 6px 6px;
+            border-radius: 30px;
+            border-left: 2px solid var(--cyan-core);
+            gap: 12px;
+            width: fit-content;
+        }
+        
+        .avatar-ring {
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            border: 2px solid var(--cyan-core);
+            background: #111;
+            display: flex; justify-content: center; align-items: center; font-size: 1.4rem;
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+        .player-meta h1 { font-family: 'Orbitron', sans-serif; font-size: 1rem; margin-bottom: 2px; }
+        .level-cluster { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--cyan-core); font-weight: 700; }
+        .xp-track { width: 80px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; }
+        .xp-fill { width: 75%; height: 100%; background: var(--cyan-core); box-shadow: 0 0 5px var(--cyan-core); }
+
+        /* Adaptive Resource Vault */
+        .resource-vault {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .res-node {
+            background: var(--panel-dark);
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            display: flex; align-items: center;
+            padding: 6px 8px;
+            backdrop-filter: blur(5px);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .res-node:hover {
+            transform: translateY(-2px);
+            border-color: var(--cyan-core);
+        }
+        .res-icon { font-size: 1rem; margin-right: 6px; }
+        .res-val { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; flex-grow: 1; text-align: right; margin-right: 8px; }
+        .res-btn { background: rgba(0, 229, 255, 0.15); border: 1px solid var(--cyan-core); color: var(--cyan-core); width: 20px; height: 20px; display: flex; justify-content: center; align-items: center; border-radius: 4px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+        .res-btn:hover { background: var(--cyan-core); color: #000; }
+
+        /* --- PREMIUM NAV STRIP OVERHAUL --- */
+        .nav-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, rgba(6, 15, 30, 0.85) 0%, rgba(2, 6, 16, 0.95) 100%);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+            border-left: 4px solid var(--cyan-core);
+            border-right: 4px solid var(--cyan-core);
+            border-radius: 12px;
+            padding: 12px 20px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            gap: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(0, 229, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .nav-strip::-webkit-scrollbar { display: none; }
+        
+        .nav-item {
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            color: var(--text-dim); 
+            gap: 6px;
+            cursor: pointer; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 65px;
+        }
+        .nav-item:hover { 
+            color: #fff; 
+            text-shadow: 0 0 8px var(--cyan-core);
+            transform: translateY(-2px);
+        }
+        
+        .nav-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+        .nav-item:hover .nav-icon-wrapper {
+            transform: scale(1.12);
+        }
+
+        .nav-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+            transition: filter 0.3s ease;
+        }
+        .nav-item:hover .nav-img {
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.7)) brightness(1.15);
+        }
+
+        .nav-svg {
+            width: 30px;
+            height: 30px;
+            color: var(--text-dim);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover .nav-svg {
+            color: var(--cyan-core);
+            filter: drop-shadow(0 0 10px var(--cyan-glow));
+        }
+
+        .notification {
+            position: absolute; 
+            top: -4px; 
+            right: 0px; 
+            background: linear-gradient(135deg, var(--danger-core) 0%, #b3001b 100%); 
+            color: #fff;
+            font-size: 0.6rem; 
+            font-family: 'Orbitron', sans-serif; 
+            font-weight: 900;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px; 
+            border-radius: 10px; 
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 8px var(--danger-core);
+            animation: pulse-alarm 2s infinite alternate;
+        }
+        @keyframes pulse-alarm {
+            0% { box-shadow: 0 0 4px rgba(255, 51, 68, 0.5); }
+            100% { box-shadow: 0 0 12px rgba(255, 51, 68, 0.9); }
+        }
+
+        /* Dynamic Spacer */
+        .ship-viewport-spacer { height: 25vh; min-height: 120px; width: 100%; transition: height 0.3s ease; }
+/* =========================================
+   PREMIUM HUD GRID & PANELS OVERHAUL
+   ========================================= */
+
+.hud-grid {
+    display: grid;
+    /* Responsive auto-fit grid prevents squeezing on mid-sized screens */
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+    gap: 20px;
+    align-items: stretch;
+    perspective: 1000px; /* Enables 3D hover effects */
+}
+
+/* --- ULTRA-PREMIUM PANELS --- */
+.premium-panel {
+    position: relative;
+    background: linear-gradient(135deg, rgba(10, 15, 30, 0.85) 0%, rgba(2, 5, 12, 0.95) 100%);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-top: 2px solid var(--cyan-core);
+    border-radius: 12px;
+    padding: 16px;
+    backdrop-filter: blur(15px);
+    box-shadow: 
+        0 10px 30px rgba(0, 0, 0, 0.8), 
+        inset 0 0 20px rgba(0, 229, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: hidden;
+    z-index: 1;
+}
+
+/* Animated glass sweep effect inside panels */
+.premium-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    transform: skewX(-25deg);
+    animation: panel-sweep 6s infinite;
+    z-index: -1;
+    pointer-events: none;
+}
+
+@keyframes panel-sweep {
+    0% { left: -100%; }
+    20% { left: 200%; }
+    100% { left: 200%; }
+}
+
+.premium-panel:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 
+        0 15px 40px rgba(0, 229, 255, 0.2), 
+        inset 0 0 30px rgba(0, 229, 255, 0.15);
+    border-color: var(--cyan-core);
+}
+
+/* --- TYPOGRAPHY & LABELS --- */
+.panel-label {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--cyan-core);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+    padding-bottom: 6px;
+    text-shadow: 0 0 8px var(--cyan-glow);
+    display: flex;
+    justify-content: space-between;
+}
+
+.mission-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.star-rating {
+    color: var(--gold-core);
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    text-shadow: 0 0 10px rgba(255, 183, 0, 0.5);
+    letter-spacing: 2px;
+}
+
+/* --- HOLOGRAM BUTTONS --- */
+.btn-holo {
+    position: relative;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(0, 229, 255, 0.05) 0%, rgba(0, 229, 255, 0.15) 50%, rgba(0, 229, 255, 0.05) 100%);
+    border: 1px solid var(--cyan-core);
+    color: var(--cyan-core);
+    padding: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    margin-top: auto;
+    overflow: hidden;
+    text-shadow: 0 0 5px var(--cyan-glow);
+}
+
+.btn-holo:hover {
+    background: var(--cyan-core);
+    color: #000;
+    box-shadow: 0 0 20px var(--cyan-glow), inset 0 0 10px rgba(255,255,255,0.5);
+    text-shadow: none;
+    letter-spacing: 2px;
+}
+
+/* --- TACTICAL MAP UPGRADE --- */
+.tactical-map {
+    height: 80px;
+    background: 
+        linear-gradient(rgba(0, 229, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.1) 1px, transparent 1px);
+    background-size: 10px 10px;
+    background-color: rgba(2, 6, 16, 0.8);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    border-radius: 6px;
+    margin-bottom: 15px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.1);
+}
+
+.radar-ping {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 4px; height: 4px;
+    background: #fff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px #fff;
+}
+
+/* Multi-ring premium radar ping */
+.radar-ping::after, .radar-ping::before {
+    content: ''; position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid var(--cyan-core);
+    animation: premium-ping 2.5s infinite cubic-bezier(0.215, 0.610, 0.355, 1);
+}
+.radar-ping::before { animation-delay: 1.25s; }
+
+@keyframes premium-ping {
+    0% { width: 0; height: 0; opacity: 1; border-width: 2px; }
+    100% { width: 80px; height: 80px; opacity: 0; border-width: 0.5px; }
+}
+
+/* --- VAULT & TIMERS --- */
+.chest-icon {
+    margin: 15px 0;
+    animation: float-vault 4s ease-in-out infinite;
+}
+
+@keyframes float-vault {
+    0%, 100% { transform: translateY(0px); filter: drop-shadow(0 5px 15px rgba(0, 229, 255, 0.4)); }
+    50% { transform: translateY(-8px); filter: drop-shadow(0 15px 25px rgba(0, 229, 255, 0.8)); }
+}
+
+.timer {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 12px;
+    color: var(--gold-core);
+    background: rgba(255, 183, 0, 0.1);
+    padding: 6px 0;
+    border-radius: 4px;
+    border: 1px dashed rgba(255, 183, 0, 0.3);
+}
+
+/* --- FLEET POWER & PROGRESS --- */
+.power-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    text-align: right;
+    /* Premium metallic gradient text */
+    background: -webkit-linear-gradient(#ffffff, var(--cyan-core));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.4));
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+.obj-target {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.obj-target span {
+    color: var(--gold-core);
+    font-weight: 800;
+    text-shadow: 0 0 5px rgba(255, 183, 0, 0.5);
+}
+
+.obj-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.9);
+}
+
+.obj-bar-fill {
+    width: 30%; /* Will be dynamically updated by your JS */
+    height: 100%;
+    background: linear-gradient(90deg, #ff8c00, var(--gold-core));
+    box-shadow: 0 0 12px var(--gold-core);
+    position: relative;
+    border-radius: 3px;
+}
+
+/* Animated hazard stripes on the progress bar */
+.obj-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(
+        -45deg, 
+        rgba(255,255,255,0.25) 25%, transparent 25%, 
+        transparent 50%, rgba(255,255,255,0.25) 50%, 
+        rgba(255,255,255,0.25) 75%, transparent 75%, transparent
+    );
+    background-size: 15px 15px;
+    animation: progress-stripes 1s linear infinite;
+}
+
+@keyframes progress-stripes {
+    0% { background-position: 0 0; }
+    100% { background-position: 15px 0; }
+}
+
+/* --- BATTLE PASS (LUXURY PURPLE OVERRIDES) --- */
+.bp-panel {
+    background: linear-gradient(135deg, rgba(20, 10, 40, 0.85) 0%, rgba(10, 2, 20, 0.95) 100%);
+    border-color: rgba(176, 85, 255, 0.4);
+    border-top-color: var(--purple-core);
+}
+
+.bp-panel:hover {
+    box-shadow: 0 15px 40px rgba(176, 85, 255, 0.25), inset 0 0 30px rgba(176, 85, 255, 0.15);
+    border-color: var(--purple-core);
+}
+
+.bp-panel .panel-label {
+    color: #d699ff;
+    border-bottom-color: rgba(176, 85, 255, 0.3);
+    text-shadow: 0 0 8px rgba(176, 85, 255, 0.6);
+}
+
+.bp-tier-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    background: rgba(176, 85, 255, 0.1);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(176, 85, 255, 0.2);
+}
+
+.bp-badge {
+    font-size: 2rem;
+    filter: drop-shadow(0 0 15px var(--purple-core));
+    animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px var(--purple-core)); }
+    50% { transform: scale(1.1); filter: drop-shadow(0 0 20px var(--purple-core)); }
+}
+
+.bp-level {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(135deg, var(--purple-core), #6b21a8);
+    padding: 4px 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(176, 85, 255, 0.5), inset 0 2px 4px rgba(255,255,255,0.4);
+    border: 1px solid #d699ff;
+}
+
+.btn-purple {
+    background: linear-gradient(90deg, rgba(176, 85, 255, 0.05) 0%, rgba(176, 85, 255, 0.2) 50%, rgba(176, 85, 255, 0.05) 100%);
+    border-color: var(--purple-core);
+    color: #eabfff;
+    text-shadow: 0 0 5px rgba(176, 85, 255, 0.8);
+}
+
+.btn-purple:hover {
+    background: var(--purple-core);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(176, 85, 255, 0.6), inset 0 0 10px rgba(255,255,255,0.5);
+}
+        /* --- STICKY DEPLOY IGNITION --- */
+        .ignition-dock {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            padding: 15px 20px 25px 20px;
+            background: linear-gradient(0deg, rgba(0,0,0,1) 40%, rgba(0,0,0,0.8) 80%, transparent 100%);
+            z-index: 20;
+            display: flex; justify-content: center;
+        }
+        .btn-deploy {
+            width: 100%;
+            max-width: 400px;
+            background: linear-gradient(180deg, #ffb700 0%, #ff5500 100%);
+            border: 2px solid #ffcc00; color: #fff; font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem; font-weight: 900; font-style: italic; padding: 14px 0;
+            border-radius: 8px; text-transform: uppercase; letter-spacing: 2px; cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 85, 0, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.5);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.6); transition: all 0.2s ease;
+            animation: pulse-glow 2s infinite alternate;
+        }
+        .btn-deploy:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255, 85, 0, 0.7), inset 0 0 15px rgba(255, 255, 255, 0.8); }
+        .btn-deploy:active { transform: translateY(2px) scale(0.98); }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 5px 20px rgba(255, 85, 0, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.3); }
+            100% { box-shadow: 0 5px 30px rgba(255, 85, 0, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.6); }
+        }
+
+        /* =========================================
+           RESPONSIVE BREAKPOINTS
+           ========================================= */
+        @media (max-width: 359px) {
+            .hud-grid { grid-template-columns: 1fr; }
+            .resource-vault { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (min-width: 768px) {
+            .hardware-frame {
+                height: 90vh;
+                border: 1px solid rgba(0, 229, 255, 0.2);
+                border-radius: 16px;
+                box-shadow: 0 30px 80px rgba(0,0,0,0.9), 0 0 40px rgba(0, 229, 255, 0.1);
+            }
+            .top-deck { flex-direction: row; justify-content: space-between; align-items: center; }
+            .resource-vault { width: auto; grid-template-columns: repeat(4, auto); gap: 12px; }
+            .nav-strip { justify-content: center; gap: 30px; padding: 15px 30px; }
+            .ship-viewport-spacer { height: 35vh; }
+            .hud-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        }
+
+        @media (min-width: 1024px) {
+            .scroll-layer { padding: 30px 40px 120px 40px; }
+            .btn-deploy { max-width: 500px; font-size: 1.8rem; padding: 18px 0; }
+        }
+
+        #gameCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 1;
+            background: #020306;
+        }
+
+        #game-hud {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 20px;
+        }
+
+        .hud-top {
+            display: flex; justify-content: space-between;
+            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+        }
+        .hud-left { display: flex; flex-direction: column; gap: 4px; }
+        .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+
+        #score-val { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900; color: var(--gold-core); letter-spacing: 2px; }
+        #combo-box { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: #ff5500; font-weight: 700; transition: opacity 0.2s; }
+        #sector-val { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--cyan-core); }
+        #integrity-val { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 600; color: var(--text-light); }
+        #modifier-val { font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; font-weight: 600; color: var(--text-dim); }
+
+        .hud-bottom {
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+            padding-bottom: 20px;
+        }
+
+        #progress-container, #boss-hud {
+            width: 100%; max-width: 400px;
+            background: rgba(4, 7, 15, 0.85);
+            border: 1px solid var(--panel-border);
+            padding: 10px; border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            transition: opacity 0.3s;
+        }
+        #progress-label, #boss-title {
+            font-family: 'Orbitron', sans-serif; font-size: 0.8rem; font-weight: 700;
+            color: #fff; text-align: center; margin-bottom: 6px; letter-spacing: 1px;
+        }
+        #progress-bar-bg, #boss-bar-bg {
+            width: 100%; height: 6px; background: rgba(255,255,255,0.1);
+            border-radius: 3px; overflow: hidden;
+        }
+        #progress-bar-inner { width: 0%; height: 100%; background: var(--cyan-core); box-shadow: 0 0 10px var(--cyan-core); transition: width 0.2s linear; }
+        #boss-bar-inner { width: 100%; height: 100%; background: var(--danger-core); box-shadow: 0 0 10px var(--danger-core); transition: width 0.2s linear; }
+
+        #ui-layer {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 10;
+            background-color: transparent;
+            display: flex; flex-direction: column;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #game-over-banner {
+            position: absolute;
+            top: 25%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 20;
+            width: 100%; pointer-events: none;
+        }
+        #title {
+            font-family: 'Orbitron', sans-serif; font-size: 2.8rem; font-weight: 900;
+            color: var(--danger-core); text-shadow: 0 0 20px rgba(255, 51, 68, 0.6);
+            margin-bottom: 10px; text-transform: uppercase;
+        }
+        #subtitle {
+            font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: 700;
+            color: var(--gold-core); text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+        }
+
+        /* =========================================
+   PREMIUM RESOURCE VAULT OVERHAUL
+   ========================================= */
+.premium-vault {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: 100%;
+}
+
+.premium-vault .res-node {
+    position: relative;
+    background: linear-gradient(135deg, rgba(6, 15, 30, 0.85) 0%, rgba(2, 5, 14, 0.95) 100%);
+    border: 1px solid rgba(0, 229, 255, 0.15);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.03), 0 4px 15px rgba(0, 0, 0, 0.6);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    overflow: hidden;
+}
+
+/* Accent lighting effects per unique currency node */
+.vault-gold { border-left: 3px solid var(--gold-core) !important; }
+.vault-gold:hover { border-color: var(--gold-core) !important; box-shadow: 0 0 15px rgba(255, 183, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.7); }
+
+.vault-crystal { border-left: 3px solid var(--cyan-core) !important; }
+.vault-crystal:hover { border-color: var(--cyan-core) !important; box-shadow: 0 0 15px rgba(0, 229, 255, 0.25), 0 6px 20px rgba(0, 0, 0, 0.7); }
+
+.vault-energy { border-left: 3px solid #ff5500 !important; }
+.vault-energy:hover { border-color: #ff5500 !important; box-shadow: 0 0 15px rgba(255, 85, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.7); }
+
+.vault-plasma { border-left: 3px solid var(--purple-core) !important; }
+.vault-plasma:hover { border-color: var(--purple-core) !important; box-shadow: 0 0 15px rgba(176, 85, 255, 0.25), 0 6px 20px rgba(0, 0, 0, 0.7); }
+
+/* Premium Icon & The Coin Fix Glow Layer */
+.premium-vault .res-icon {
+    font-size: 1.25rem;
+    margin-right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+
+.premium-vault .res-node:hover .res-icon {
+    transform: scale(1.2) rotate(4deg);
+}
+
+/* Custom Holographic Filters for Icons */
+.coin-glow { filter: drop-shadow(0 0 4px rgba(255, 183, 0, 0.8)) drop-shadow(0 0 12px rgba(255, 183, 0, 0.4)); }
+.crystal-glow { filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.8)) drop-shadow(0 0 12px rgba(0, 229, 255, 0.4)); }
+.energy-glow { filter: drop-shadow(0 0 4px rgba(255, 85, 0, 0.8)) drop-shadow(0 0 12px rgba(255, 85, 0, 0.4)); }
+.plasma-glow { filter: drop-shadow(0 0 4px rgba(176, 85, 255, 0.8)) drop-shadow(0 0 12px rgba(176, 85, 255, 0.4)); }
+
+/* Currency Values Text Styles */
+.premium-vault .res-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    flex-grow: 1;
+    text-align: right;
+    margin-right: 12px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* Premium Interactive Action Buttons (+) */
+.premium-vault .res-btn {
+    background: rgba(255, 255, 255, 0.02);
+    width: 22px;
+    height: 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.vault-gold .res-btn { border: 1px solid rgba(255, 183, 0, 0.4); color: var(--gold-core); }
+.vault-crystal .res-btn { border: 1px solid rgba(0, 229, 255, 0.4); color: var(--cyan-core); }
+.vault-energy .res-btn { border: 1px solid rgba(255, 85, 0, 0.4); color: #ff5500; }
+.vault-plasma .res-btn { border: 1px solid rgba(176, 85, 255, 0.4); color: var(--purple-core); }
+
+.premium-vault .res-btn:hover {
+    transform: scale(1.15);
+    background: currentColor;
+    color: #020306 !important;
+    box-shadow: 0 0 10px currentColor;
+}
+
+/* Responsive Grid Breakpoint Patch */
+@media (min-width: 768px) {
+    .premium-vault {
+        grid-template-columns: repeat(4, auto);
+        gap: 14px;
+        width: auto;
+    }
+    .premium-vault .res-node {
+        min-width: 115px;
+    }
+}
+
+.premium-overlay-dark {
+    position: absolute;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    background:
+        radial-gradient(circle at center,
+            rgba(40,0,0,.25) 0%,
+            rgba(0,0,0,.82) 45%,
+            rgba(0,0,0,.98) 100%);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    animation: gameOverFade .8s ease forwards;
+}
+
+.premium-overlay-dark::before{
+    content:"";
+    position:absolute;
+    inset:0;
+
+    background:
+        repeating-linear-gradient(
+            180deg,
+            rgba(255,255,255,.015) 0px,
+            rgba(255,255,255,.015) 2px,
+            transparent 2px,
+            transparent 4px
+        );
+
+    pointer-events:none;
+}
+
+.premium-overlay-dark::after{
+    content:"";
+    position:absolute;
+    inset:0;
+
+    box-shadow:
+        inset 0 0 180px rgba(255,0,40,.35),
+        inset 0 0 400px rgba(0,0,0,.9);
+
+    pointer-events:none;
+}
+
+@keyframes gameOverFade{
+
+    from{
+        opacity:0;
+        backdrop-filter:blur(0);
+    }
+
+    to{
+        opacity:1;
+        backdrop-filter:blur(18px);
+    }
+}
+
+.premium-overlay-dark .bg-plate {
+    opacity: 0.1; /* Dim the background ship drastically */
+    filter: grayscale(100%);
+}
+
+/* --- PREMIUM BACK BUTTON OVERRIDES --- */
+.btn-back {
+    background: linear-gradient(180deg, rgba(6, 15, 30, 0.9) 0%, rgba(2, 6, 16, 0.95) 100%) !important;
+    border: 2px solid var(--cyan-core) !important;
+    color: var(--cyan-core) !important;
+    box-shadow: 0 5px 20px rgba(0, 229, 255, 0.2), inset 0 0 10px rgba(0, 229, 255, 0.1) !important;
+    animation: none !important; /* Remove the aggressive pulse from the secondary button */
+}
+
+.btn-back:hover {
+    background: linear-gradient(180deg, rgba(0, 229, 255, 0.15) 0%, rgba(2, 6, 16, 0.95) 100%) !important;
+    box-shadow: 0 8px 25px rgba(0, 229, 255, 0.4), inset 0 0 15px rgba(0, 229, 255, 0.3) !important;
+    transform: translateY(-2px);
+}
+    </style>
+</head>
+<body>
+
+<div class="hardware-frame">
+    <canvas id="gameCanvas"></canvas>
+    <div id="game-hud">
+        <div class="hud-top">
+            <div class="hud-left">
+    <button id="pause-btn" style="
+        background: rgba(0, 0, 0, 0.6); 
+        border: 1px solid rgba(0, 229, 255, 0.5); 
+        color: #00e5ff; 
+        border-radius: 6px; 
+        padding: 8px 12px; 
+        font-family: 'Orbitron', sans-serif; 
+        font-size: 0.8rem;
+        font-weight: bold; 
+        cursor: pointer; 
+        box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        backdrop-filter: blur(5px);
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        pointer-events: auto;
+    ">
+        <span style="font-size: 1rem;">⏸</span> PAUSE
+    </button>
+</div>
+            <div class="hud-right">
+                <div id="sector-val">SECTOR 1</div>
+                <div id="integrity-val">INTEGRITY 100%</div>
+                <div id="score-val">000000</div>
+                <div id="modifier-val">SYSTEM: NOMINAL</div>
+            </div>
+        </div>
+        <div class="hud-bottom">
+            <div id="progress-container">
+                <div id="progress-label">SECTOR 1 PROGRESS</div>
+                <div id="progress-bar-bg"><div id="progress-bar-inner"></div></div>
+            </div>
+            <div id="boss-hud" style="opacity: 0;">
+                <div id="boss-title">EXOGENOUS UNIT</div>
+                <div id="boss-bar-bg"><div id="boss-bar-inner"></div></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="ad-wrapper" class="hidden"></div> 
+    <div id="ui-layer">
+        <div class="bg-plate"></div>
+
+        <div class="scroll-layer">
+            <div class="top-deck">
+                <div class="player-tag">
+                    <div class="avatar-ring">🤖</div>
+                    <div class="player-meta">
+                        <h1>Commander James</h1>
+                        <div class="level-cluster">Lv. 27 <div class="xp-track"><div class="xp-fill"></div></div> 75%</div>
+                    </div>
+                </div>
+
+<div class="resource-vault premium-vault">
+    <!-- Gold Credits Node -->
+    <div class="res-node vault-gold">
+        <span class="res-icon coin-glow">💰</span>
+        <span class="res-val">58k</span>
+        <button class="res-btn">+</button>
+    </div>
+
+    <!-- Crystals Node -->
+    <div class="res-node vault-crystal">
+        <span class="res-icon crystal-glow">💎</span>
+        <span class="res-val">2.5k</span>
+        <button class="res-btn">+</button>
+    </div>
+
+    <!-- Energy Node -->
+    <div class="res-node vault-energy">
+        <span class="res-icon energy-glow">⚡</span>
+        <span class="res-val">35/50</span>
+        <button class="res-btn">+</button>
+    </div>
+
+    <!-- Plasma Node -->
+    <div class="res-node vault-plasma">
+        <span class="res-icon plasma-glow">🟣</span>
+        <span class="res-val">280</span>
+        <button class="res-btn">+</button>
+    </div>
+</div>
+            </div>
+
+            <!-- PREMIUM NAVIGATION STRIP -->
+            <div class="nav-strip">
+                <div class="nav-item">
+                    <div class="nav-icon-wrapper"><img src="images/Rewards.png" class="nav-img" alt="Reward"></div>
+                    Reward
+                    <div class="notification">!</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon-wrapper"><img src="images/Mission.png" class="nav-img" alt="Missions"></div>
+                    Missions
+                    <div class="notification">2</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon-wrapper"><img src="images/Valt.png" class="nav-img" alt="Events"></div>
+                    Events
+                    <div class="notification">!</div>
+                </div>
+                <div class="nav-item">
+                    <div class="nav-icon-wrapper"><img src="images/message.png" class="nav-img" alt="Inbox"></div>
+                    Inbox
+                    <div class="notification">5</div>
+                </div>
+            </div>
+
+            <div class="ship-viewport-spacer"></div>
+
+<div class="hud-grid">
+    <!-- Current Mission Panel -->
+    <div class="premium-panel">
+        <div class="panel-label">Current Mission</div>
+        <div class="mission-name">Defend Sector 12</div>
+        <div class="star-rating">★★★★☆</div>
+        <div class="tactical-map"><div class="radar-ping"></div></div>
+        <button class="btn-holo">DETAILS</button>
+    </div>
+
+    <!-- Secure Vault / Free Supply Panel -->
+    <div class="premium-panel">
+        <div class="panel-label">Secure Vault</div>
+        <div class="chest-icon" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <!-- Vault Image Added Here -->
+            <img src="images/Valt.png" alt="Premium Vault" style="width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(0, 229, 255, 0.5));">
+        </div>
+        <div class="timer">⏱ 02:15:00</div>
+        <button class="btn-holo">CLAIM</button>
+    </div>
+
+    <!-- Fleet Power Panel -->
+    <div class="premium-panel">
+        <div class="panel-label" style="text-align: right;">Fleet Power</div>
+        <div class="power-val">254,800</div>
+        <div class="panel-label" style="margin-top: 15px;">Daily Target</div>
+        <div class="obj-target">Destroy <span>0/50</span></div>
+        <div class="obj-bar-bg"><div class="obj-bar-fill"></div></div>
+        <div class="obj-target" style="color: var(--gold-core);">Reward: 💰 500</div>
+        <button class="btn-holo">ENGAGE</button>
+    </div>
+
+    <!-- Battle Pass Panel -->
+    <div class="premium-panel bp-panel">
+        <div class="panel-label">Battle Pass</div>
+        <div class="bp-tier-display">
+            <div class="bp-badge"></div>
+            <div class="bp-level">18</div>
+        </div>
+        <div class="obj-target" style="text-align: center; color: var(--gold-core);">⭐ 320/500</div>
+        <button class="btn-holo btn-purple">ACCESS</button>
+    </div>
+</div>
+        </div>
+
+        <div id="game-over-banner">
+            <div id="title"></div>
+            <div id="subtitle"></div>
+        </div>
+
+        <div class="ignition-dock">
+            <button id="start-btn" class="btn-deploy">DEPLOY NOW</button>
+        </div>
+
+    </div>
+</div>
+<script src="./app.js"></script>
+<script src="./audio.js"></script>
+</body>
+</html>
